@@ -24,7 +24,8 @@ def _criteria(body):
         if not line:
             continue
         if fence:
-            if line.startswith(fence):
+            # A closer may be longer, but only whitespace can follow it.
+            if len(line) >= len(fence) and all(char == fence[0] for char in line):
                 fence = None
             continue
         opening = re.match(r"`{3,}|~{3,}", line)
