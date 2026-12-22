@@ -27,8 +27,9 @@ def _criteria(body):
             if line.startswith(fence):
                 fence = None
             continue
-        if line.startswith(("```", "~~~")):
-            fence = line[:3]
+        opening = re.match(r"`{3,}|~{3,}", line)
+        if opening:
+            fence = opening.group()
             if inside:
                 gaps.append("Fenced blocks are unsupported in acceptance criteria")
         elif re.fullmatch(r"##\s+acceptance criteria:?\s*#*", line, re.I):
