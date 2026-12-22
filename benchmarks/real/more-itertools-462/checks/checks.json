@@ -1,0 +1,17 @@
+[
+  {
+    "criterion": "An empty iterator emits no width-three windows even with a custom fill value.",
+    "kind": "bug",
+    "nodeid": "test_windowed.py::test_empty_iterator"
+  },
+  {
+    "criterion": "A single item of None produces one window with two padding values.",
+    "kind": "edge",
+    "nodeid": "test_windowed.py::test_single_none"
+  },
+  {
+    "criterion": "Consecutive full windows overlap by one item at width two.",
+    "kind": "regression",
+    "nodeid": "test_windowed.py::test_overlapping_windows"
+  }
+]

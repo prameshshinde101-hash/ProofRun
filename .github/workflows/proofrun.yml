@@ -1,0 +1,191 @@
+name: ProofRun
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+
+permissions: {}
+
+concurrency:
+  group: proofrun-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  judge:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      issues: read
+    outputs:
+      card: ${{ steps.card.outputs.artifact-id }}
+      issue: ${{ steps.prepare.outputs.issue }}
+      issue_sha256: ${{ steps.prepare.outputs.issue_sha256 }}
+    steps:
+      - name: Check out only the trusted base
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+
+      - name: Build the trusted pytest image
+        run: docker build --tag proofrun-pytest:local - < Dockerfile
+
+      - name: Fetch the PR as Git objects and read its linked issue
+        id: prepare
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I .github/scripts/prepare.py
+
+      - name: Judge both revisions in Docker
+        id: run
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          PR: ${{ github.event.pull_request.number }}
+          ISSUE: ${{ steps.prepare.outputs.issue }}
+        run: |
+          args=()
+          if [[ -n "$ISSUE" ]]; then
+            args=(--issue "$ISSUE" --issue-file "$RUNNER_TEMP/issue.md")
+          fi
+          status=0
+          python3 -m proofrun judge --project . --base "$BASE" --head "$HEAD" --pr "$PR" \
+            "${args[@]}" --output "$RUNNER_TEMP/evidence" > "$RUNNER_TEMP/judge.log" 2>&1 || status=$?
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          if (( status > 2 )); then exit "$status"; fi
+          test -s "$RUNNER_TEMP/evidence/report.json"
+          test -s "$RUNNER_TEMP/evidence/card.md"
+
+      - name: Save replay evidence and logs
+        if: ${{ !cancelled() && steps.run.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: proofrun-evidence-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/evidence/report.json
+            ${{ runner.temp }}/evidence/issue.md
+            ${{ runner.temp }}/judge.log
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Save only the rendered card for the publisher
+        id: card
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: proofrun-card-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/evidence/card.md
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Require a pass
+        env:
+          STATUS: ${{ steps.run.outputs.status }}
+        run: exit "$STATUS"
+
+  publish:
+    needs: judge
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+      issues: read
+    steps:
+      - name: Download this run's card only
+        if: ${{ needs.judge.outputs.card != '' }}
+        id: download
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.judge.outputs.card }}
+          path: ${{ runner.temp }}/card
+
+      # No repository checkout, scripts from artifacts, or interpolation of PR content.
+      - name: Update the current PR's evidence comment
+        if: ${{ !cancelled() }}
+        shell: python3 -I {0}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DOWNLOADED: ${{ steps.download.outcome }}
+          ISSUE: ${{ needs.judge.outputs.issue }}
+          ISSUE_SHA256: ${{ needs.judge.outputs.issue_sha256 }}
+        run: |
+          import hashlib, json, os, re
+          from http.client import HTTPException
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+
+          env = os.environ
+          event = json.loads(Path(env["GITHUB_EVENT_PATH"]).read_bytes())["pull_request"]
+          pr = event["number"]
+          base, head = event["base"]["sha"], event["head"]["sha"]
+          marker = f"<!-- proofrun:{pr}:{base}:{head} -->"
+          repo = env["GITHUB_REPOSITORY"]
+          run = f"{env['GITHUB_SERVER_URL']}/{repo}/actions/runs/{env['GITHUB_RUN_ID']}"
+
+          def api(path, method="GET", body=None):
+              url = f"{env['GITHUB_API_URL']}/repos/{repo}/{path}"
+              data = None if body is None else json.dumps({"body": body}).encode()
+              req = Request(url, data, {"Content-Type": "application/json"}, method=method)
+              req.add_unredirected_header("Authorization", "Bearer " + env["GH_TOKEN"])
+              with urlopen(req, timeout=20) as response:
+                  if response.geturl() != url:
+                      raise ValueError("Unexpected GitHub API redirect")
+                  return json.load(response)
+
+          def issue_is_current():
+              number, expected = env["ISSUE"], env["ISSUE_SHA256"]
+              if not number and not expected:
+                  # Unlinked runs can still report regression failures or missing evidence.
+                  return not body.startswith(f"{marker}\n## ProofRun · PASS\n")
+              if not re.fullmatch("[1-9][0-9]{0,9}", number) or not expected:
+                  return False
+              try:
+                  issue = api(f"issues/{number}")
+                  if (not isinstance(issue, dict) or issue.get("number") != int(number)
+                          or "pull_request" in issue or "body" not in issue):
+                      return False
+                  text = issue["body"] if issue["body"] is not None else ""
+                  return isinstance(text, str) and hashlib.sha256(text.encode("utf-8")).hexdigest() == expected
+              except (OSError, ValueError, HTTPException):
+                  return False
+
+          card = Path(env["RUNNER_TEMP"]) / "card" / "card.md"
+          body = ""
+          if env["DOWNLOADED"] == "success" and not card.is_symlink() and card.is_file():
+              if card.stat().st_size <= 220000:
+                  body = card.read_text(encoding="utf-8", errors="replace")
+          valid = len(body) <= 55000 and any(
+              body.startswith(f"{marker}\n## ProofRun · {status}\n")
+              for status in ("PASS", "FAIL", "UNKNOWN")
+          )
+          previous = None
+          page = 1
+          while True:
+              comments = api(f"issues/{pr}/comments?per_page=100&page={page}")
+              previous = next((c["id"] for c in comments
+                               if (c.get("user") or {}).get("login") == "github-actions[bot]"
+                               and (c["body"] or "").startswith(f"<!-- proofrun:{pr}:")), None)
+              if previous or len(comments) < 100:
+                  break
+              page += 1
+
+          reason = "The judge could not provide a complete evidence card. Check the workflow logs."
+          if valid and not issue_is_current():
+              valid = False
+              reason = ("The linked issue changed or could not be verified. Check the issue, then "
+                        "edit the PR description or push a new commit to trigger a fresh judgment.")
+          if not valid:
+              body = f"{marker}\n## ProofRun · UNKNOWN\n\nBase `{base}` → head `{head}`\n\n{reason}"
+          body += f"\n\n[Workflow run and evidence artifacts]({run})"
+
+          current = api(f"pulls/{pr}")
+          if (current["state"] != "open" or current["head"]["sha"] != head
+                  or current["base"]["sha"] != base or current["body"] != event["body"]):
+              print("PR changed. Skipping this outdated result.")
+          elif previous:
+              api(f"issues/comments/{previous}", "PATCH", body)
+          else:
+              api(f"issues/{pr}/comments", "POST", body)
+          if not valid:
+              raise SystemExit("No valid card for these commits.")

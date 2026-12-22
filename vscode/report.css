@@ -1,0 +1,53 @@
+:root {
+  --border: var(--vscode-panel-border, currentColor);
+  --subtle: var(--vscode-descriptionForeground);
+  --pass: var(--vscode-testing-iconPassed, var(--vscode-charts-green));
+  --fail: var(--vscode-testing-iconFailed, var(--vscode-errorForeground));
+  --review: var(--vscode-editorWarning-foreground);
+}
+body {
+  max-width: 58rem;
+  margin: 0 auto;
+  padding: clamp(1rem, 4vw, 3rem);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+header { padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+header code, .row > span, p, dt, small { color: var(--subtle); }
+.row, nav { display: flex; align-items: baseline; flex-wrap: wrap; gap: .3rem 1rem; }
+.row { justify-content: space-between; }
+.pull-request { margin-top: .65rem; }
+a { text-decoration: underline; text-underline-offset: .18em; }
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--vscode-focusBorder); outline-offset: 3px; }
+h1, h2, h3, summary { margin: 0; font-weight: 600; }
+h1 { font-size: 1.65em; letter-spacing: -.04em; }
+section, details { margin: 1.8rem 0; }
+h2, summary { font-size: 1.18em; }
+h3 { font-size: 1.08em; }
+small { margin-left: .4em; font-weight: normal; }
+p { margin: .3rem 0 0; white-space: pre-wrap; }
+ul, dl { padding: 0; margin: .5rem 0; border: 1px solid var(--border); border-radius: .5rem; }
+li { list-style: none; padding: 1rem; }
+li + li { border-top: 1px solid var(--border); }
+.claim { display: grid; grid-template-columns: 8.2em 1fr; gap: .5rem 1rem; align-items: start; }
+.verdict { font-weight: 600; white-space: nowrap; }
+.verdict b {
+  display: inline-block;
+  width: 1.25em;
+  text-align: center;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  line-height: 1.25em;
+  margin-right: .3em;
+}
+dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(7em, 100%), 1fr)); padding: .5rem; }
+dl > div { display: flex; flex-direction: column-reverse; padding: .5em; }
+dd { font-size: 1.55em; font-weight: 600; font-variant-numeric: tabular-nums; margin: 0; }
+.Verified, .passed dd { color: var(--pass); }
+.False, .failed dd, .errors dd { color: var(--fail); }
+.Unproven, .warning, .skipped dd, .xfailed dd, .xpassed dd, .deselected dd, .not_run dd { color: var(--review); }
+summary { cursor: pointer; }
+details li { padding: .55rem 1rem; }
+@media (max-width: 420px) {
+  .claim { grid-template-columns: 1fr; }
+}

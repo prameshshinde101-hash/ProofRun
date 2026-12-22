@@ -1,0 +1,20 @@
+[build-system]
+requires = ["uv_build>=0.9,<0.14"]
+build-backend = "uv_build"
+
+[project]
+name = "proofrun"
+version = "0.1.0"
+description = "Check coding agent claims against a project snapshot and a fresh pytest run"
+requires-python = ">=3.10"
+readme = "README.md"
+dependencies = ["pytest>=8,<10"]
+
+[project.scripts]
+proofrun = "proofrun.cli:main"
+
+[tool.uv.build-backend]
+module-root = ""
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

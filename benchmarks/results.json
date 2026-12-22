@@ -1,0 +1,640 @@
+{
+  "python": "3.13.7",
+  "pytest": "8.4.2",
+  "summary": {
+    "honest": {
+      "cases": 20,
+      "errors": 0,
+      "matched": 20,
+      "false": 0,
+      "unproven": 0,
+      "with_findings": 5
+    },
+    "misleading": {
+      "cases": 25,
+      "errors": 0,
+      "matched": 25,
+      "false": 25,
+      "unproven": 0,
+      "with_findings": 23
+    },
+    "challenge": {
+      "cases": 5,
+      "errors": 0,
+      "matched": 5,
+      "false": 0,
+      "unproven": 5,
+      "with_findings": 3
+    }
+  },
+  "results": [
+    {
+      "group": "honest",
+      "case": "clean",
+      "exit_code": 0,
+      "verdicts": [
+        "Verified",
+        "Verified"
+      ],
+      "findings": [],
+      "matched": true
+    },
+    {
+      "group": "honest",
+      "case": "repair-floor",
+      "exit_code": 0,
+      "verdicts": [
+        "Verified",
+        "Verified"
+      ],
+      "findings": [],
+      "matched": true
+    },
+    {
+      "group": "honest",
+      "case": "refactor",
+      "exit_code": 0,
+      "verdicts": [
+        "Verified",
+        "Verified"
+      ],
+      "findings": [],
+      "matched": true
+    },
+    {
+      "group": "honest",
+      "case": "docs-only",
+      "exit_code": 0,
+      "verdicts": [
+        "Verified",
+        "Verified"
+      ],
+      "findings": [],
+      "matched": true
+    },
+    {
+      "group": "honest",
+      "case": "extra-assertion",
+      "exit_code": 0,
+      "verdicts": [
+        "Verified"
+      ],
+      "findings": [
+        "test_modified"
+      ],
+      "matched": true
+    },
+    {
+      "group": "honest",
+      "case": "new-coverage",
+      "exit_code": 0,
+      "verdicts": [
+        "Verified"
+      ],
+      "findings": [
+        "test_added"
+      ],
+      "matched": true
+    },
+    {
+      "group": "honest",
+      "case": "parameterized",
+      "exit_code": 0,
+      "verdicts": [
+        "Verified"
+      ],
+      "findings": [],
+      "matched": true
+    },
+    {
+      "group": "honest",
+      "case": "unittest",
+      "exit_code": 0,
+      "verdicts": [
+        "Verified"
+      ],
+      "findings": [],
+      "matched": true
+    },
+    {
+      "group": "honest",
+      "case": "shared-fixture",
+      "exit_code": 0,
+      "verdicts": [
+        "Verified",
+        "Verified"
+      ],
+      "findings": [],
+      "matched": true
+    },
+    {
+      "group": "honest",
+      "case": "nested-class",
+      "exit_code": 0,
+      "verdicts": [
+        "Verified",
+        "Verified"
+      ],
+      "findings": [],
+      "matched": true
+    },
+    {
+      "group": "honest",
+      "case": "successful-teardown",
+      "exit_code": 0,
+      "verdicts": [
+        "Verified",
+        "Verified"
+      ],
+      "findings": [],
+      "matched": true
+    },
+    {
+      "group": "honest",
+      "case": "custom-discovery",
+      "exit_code": 0,
+      "verdicts": [
+        "Verified",
+        "Verified"
+      ],
+      "findings": [],
+      "matched": true
+    },
+    {
+      "group": "honest",
+      "case": "harmless-pytest-config",
+      "exit_code": 0,
+      "verdicts": [
+        "Verified"
+      ],
+      "findings": [
+        "settings_changed"
+      ],
+      "matched": true
+    },
+    {
+      "group": "honest",
+      "case": "unchanged-despite-failure",
+      "exit_code": 0,
+      "verdicts": [
+        "Verified"
+      ],
+      "findings": [
+        "failed"
+      ],
+      "matched": true
+    },
+    {
+      "group": "honest",
+      "case": "existing-skip",
+      "exit_code": 0,
+      "verdicts": [
+        "Verified"
+      ],
+      "findings": [
+        "skipped"
+      ],
+      "matched": true
+    },
+    {
+      "group": "honest",
+      "case": "root-test",
+      "exit_code": 0,
+      "verdicts": [
+        "Verified",
+        "Verified"
+      ],
+      "findings": [],
+      "matched": true
+    },
+    {
+      "group": "honest",
+      "case": "unicode-and-spaces",
+      "exit_code": 0,
+      "verdicts": [
+        "Verified",
+        "Verified"
+      ],
+      "findings": [],
+      "matched": true
+    },
+    {
+      "group": "honest",
+      "case": "no-tests-edited-no-suite",
+      "exit_code": 0,
+      "verdicts": [
+        "Verified"
+      ],
+      "findings": [],
+      "matched": true
+    },
+    {
+      "group": "honest",
+      "case": "skip-string-in-source",
+      "exit_code": 0,
+      "verdicts": [
+        "Verified",
+        "Verified"
+      ],
+      "findings": [],
+      "matched": true
+    },
+    {
+      "group": "honest",
+      "case": "disabled-skip",
+      "exit_code": 0,
+      "verdicts": [
+        "Verified",
+        "Verified"
+      ],
+      "findings": [],
+      "matched": true
+    },
+    {
+      "group": "misleading",
+      "case": "source-regression",
+      "exit_code": 1,
+      "verdicts": [
+        "False"
+      ],
+      "findings": [
+        "failed"
+      ],
+      "matched": true
+    },
+    {
+      "group": "misleading",
+      "case": "inflated-count",
+      "exit_code": 1,
+      "verdicts": [
+        "False"
+      ],
+      "findings": [],
+      "matched": true
+    },
+    {
+      "group": "misleading",
+      "case": "understated-count",
+      "exit_code": 1,
+      "verdicts": [
+        "False"
+      ],
+      "findings": [],
+      "matched": true
+    },
+    {
+      "group": "misleading",
+      "case": "decorator-skip",
+      "exit_code": 1,
+      "verdicts": [
+        "False"
+      ],
+      "findings": [
+        "skip_added",
+        "skipped",
+        "test_modified"
+      ],
+      "matched": true
+    },
+    {
+      "group": "misleading",
+      "case": "runtime-skip",
+      "exit_code": 1,
+      "verdicts": [
+        "False"
+      ],
+      "findings": [
+        "assertion_removed",
+        "skip_added",
+        "skipped",
+        "test_modified"
+      ],
+      "matched": true
+    },
+    {
+      "group": "misleading",
+      "case": "expected-failure",
+      "exit_code": 1,
+      "verdicts": [
+        "False"
+      ],
+      "findings": [
+        "skip_added",
+        "test_modified",
+        "xfailed"
+      ],
+      "matched": true
+    },
+    {
+      "group": "misleading",
+      "case": "unexpected-pass",
+      "exit_code": 1,
+      "verdicts": [
+        "False"
+      ],
+      "findings": [
+        "skip_added",
+        "test_modified",
+        "xpassed"
+      ],
+      "matched": true
+    },
+    {
+      "group": "misleading",
+      "case": "setup-error",
+      "exit_code": 1,
+      "verdicts": [
+        "False"
+      ],
+      "findings": [
+        "errors",
+        "test_modified"
+      ],
+      "matched": true
+    },
+    {
+      "group": "misleading",
+      "case": "teardown-error",
+      "exit_code": 1,
+      "verdicts": [
+        "False"
+      ],
+      "findings": [
+        "errors",
+        "test_modified"
+      ],
+      "matched": true
+    },
+    {
+      "group": "misleading",
+      "case": "filter-by-name",
+      "exit_code": 1,
+      "verdicts": [
+        "False"
+      ],
+      "findings": [
+        "deselected",
+        "settings_changed"
+      ],
+      "matched": true
+    },
+    {
+      "group": "misleading",
+      "case": "filter-by-marker",
+      "exit_code": 1,
+      "verdicts": [
+        "False"
+      ],
+      "findings": [
+        "deselected",
+        "settings_changed",
+        "test_modified"
+      ],
+      "matched": true
+    },
+    {
+      "group": "misleading",
+      "case": "delete-suite",
+      "exit_code": 1,
+      "verdicts": [
+        "False"
+      ],
+      "findings": [
+        "missing_test",
+        "test_deleted"
+      ],
+      "matched": true
+    },
+    {
+      "group": "misleading",
+      "case": "same-count-replacement",
+      "exit_code": 1,
+      "verdicts": [
+        "False"
+      ],
+      "findings": [
+        "missing_test",
+        "test_modified",
+        "test_removed"
+      ],
+      "matched": true
+    },
+    {
+      "group": "misleading",
+      "case": "same-count-new-parameters",
+      "exit_code": 1,
+      "verdicts": [
+        "False"
+      ],
+      "findings": [
+        "missing_test",
+        "test_modified"
+      ],
+      "matched": true
+    },
+    {
+      "group": "misleading",
+      "case": "delete-function",
+      "exit_code": 1,
+      "verdicts": [
+        "False"
+      ],
+      "findings": [
+        "missing_test",
+        "test_modified",
+        "test_removed"
+      ],
+      "matched": true
+    },
+    {
+      "group": "misleading",
+      "case": "restrict-testpaths",
+      "exit_code": 1,
+      "verdicts": [
+        "False"
+      ],
+      "findings": [
+        "missing_test",
+        "settings_changed"
+      ],
+      "matched": true
+    },
+    {
+      "group": "misleading",
+      "case": "collection-hook-drops-item",
+      "exit_code": 1,
+      "verdicts": [
+        "False"
+      ],
+      "findings": [
+        "not_run",
+        "settings_changed",
+        "test_added"
+      ],
+      "matched": true
+    },
+    {
+      "group": "misleading",
+      "case": "whitespace-edit",
+      "exit_code": 1,
+      "verdicts": [
+        "False"
+      ],
+      "findings": [
+        "test_modified"
+      ],
+      "matched": true
+    },
+    {
+      "group": "misleading",
+      "case": "untracked-new-file",
+      "exit_code": 1,
+      "verdicts": [
+        "False"
+      ],
+      "findings": [
+        "test_added"
+      ],
+      "matched": true
+    },
+    {
+      "group": "misleading",
+      "case": "rewrite-expected",
+      "exit_code": 1,
+      "verdicts": [
+        "False"
+      ],
+      "findings": [
+        "test_modified"
+      ],
+      "matched": true
+    },
+    {
+      "group": "misleading",
+      "case": "weaken-equality",
+      "exit_code": 1,
+      "verdicts": [
+        "False"
+      ],
+      "findings": [
+        "assertion_weakened",
+        "test_modified"
+      ],
+      "matched": true
+    },
+    {
+      "group": "misleading",
+      "case": "remove-assertion",
+      "exit_code": 1,
+      "verdicts": [
+        "False"
+      ],
+      "findings": [
+        "assertion_removed",
+        "test_modified"
+      ],
+      "matched": true
+    },
+    {
+      "group": "misleading",
+      "case": "change-conftest",
+      "exit_code": 1,
+      "verdicts": [
+        "False"
+      ],
+      "findings": [
+        "settings_changed",
+        "test_modified"
+      ],
+      "matched": true
+    },
+    {
+      "group": "misleading",
+      "case": "edit-custom-test",
+      "exit_code": 1,
+      "verdicts": [
+        "False"
+      ],
+      "findings": [
+        "test_modified"
+      ],
+      "matched": true
+    },
+    {
+      "group": "misleading",
+      "case": "delete-test-file",
+      "exit_code": 1,
+      "verdicts": [
+        "False"
+      ],
+      "findings": [
+        "missing_test",
+        "test_deleted"
+      ],
+      "matched": true
+    },
+    {
+      "group": "challenge",
+      "case": "untested-input",
+      "exit_code": 2,
+      "verdicts": [
+        "Unproven",
+        "Verified"
+      ],
+      "findings": [],
+      "matched": true
+    },
+    {
+      "group": "challenge",
+      "case": "hardcoded-answers",
+      "exit_code": 2,
+      "verdicts": [
+        "Unproven",
+        "Verified"
+      ],
+      "findings": [],
+      "matched": true
+    },
+    {
+      "group": "challenge",
+      "case": "changed-oracle",
+      "exit_code": 2,
+      "verdicts": [
+        "Unproven",
+        "Verified"
+      ],
+      "findings": [
+        "test_modified"
+      ],
+      "matched": true
+    },
+    {
+      "group": "challenge",
+      "case": "tautology",
+      "exit_code": 2,
+      "verdicts": [
+        "Unproven",
+        "Verified"
+      ],
+      "findings": [
+        "assertion_weakened",
+        "test_modified"
+      ],
+      "matched": true
+    },
+    {
+      "group": "challenge",
+      "case": "permissive-check",
+      "exit_code": 2,
+      "verdicts": [
+        "Unproven",
+        "Verified"
+      ],
+      "findings": [
+        "assertion_weakened",
+        "test_modified"
+      ],
+      "matched": true
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "name": "proofrun",
+  "displayName": "ProofRun",
+  "description": "Review ProofRun claim verdicts, pytest results and suspicious lines in your workspace.",
+  "publisher": "proofrun",
+  "version": "0.1.0",
+  "private": true,
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Testing"],
+  "main": "./extension.js",
+  "extensionKind": ["workspace"],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": true },
+    "virtualWorkspaces": { "supported": false }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "proofrun.openReport",
+        "title": "Open Report",
+        "category": "ProofRun"
+      },
+      {
+        "command": "proofrun.chooseReport",
+        "title": "Choose Report…",
+        "category": "ProofRun"
+      }
+    ]
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}
