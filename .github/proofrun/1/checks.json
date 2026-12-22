@@ -1,0 +1,22 @@
+[
+  {
+    "kind": "bug",
+    "criterion": "A shorter fence inside a four-tilde block must leave example criteria hidden.",
+    "nodeid": "test_fences.py::test_shorter_marker"
+  },
+  {
+    "kind": "bug",
+    "criterion": "A line of tildes followed by text inside a code block must leave example criteria hidden.",
+    "nodeid": "test_fences.py::test_trailing_text"
+  },
+  {
+    "kind": "edge",
+    "criterion": "A longer closing fence must end the block and expose the real criteria.",
+    "nodeid": "test_fences.py::test_longer_closer"
+  },
+  {
+    "kind": "regression",
+    "criterion": "An ordinary checked item must still be parsed without its checkbox.",
+    "nodeid": "test_fences.py::test_checked_item"
+  }
+]
