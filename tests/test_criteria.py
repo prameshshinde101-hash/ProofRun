@@ -10,6 +10,16 @@ HEADING = "## Acceptance criteria\n"
 CHECK = {"criterion": "Refunds work.", "kind": "bug", "nodeid": "test_one.py::test_refund"}
 
 
+@pytest.mark.parametrize("marker", ["~", "`"])
+@pytest.mark.parametrize("width,suffix", [(3, ""), (4, "example"), (5, " extra")])
+def test_invalid_closing_fences_do_not_expose_examples(tmp_path, source, marker, width, suffix):
+    example = f"{marker * 4}md\n{marker * width}{suffix}\n{HEADING}- Example\n{marker * 5}  \n"
+    body = example + HEADING + "- [bug] `due(2) == 0`"
+    checks, gaps = prepare_checks(body, source, tmp_path / "suite")
+    assert not gaps
+    assert [check["criterion"] for check in checks] == ["[bug] `due(2) == 0`"]
+
+
 @pytest.fixture
 def source(tmp_path):
     directory = tmp_path / "reviewer"
