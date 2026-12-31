@@ -27,6 +27,12 @@ python examples/demo.py .proofrun/fix
 python examples/demo.py .proofrun/regression --misleading
 ```
 
+The commands above use a POSIX shell. In Windows PowerShell, create and activate the virtual environment instead with:
+
+    py -3 -m venv .venv
+    .\.venv\Scripts\Activate.ps1
+
+
 The first command that runs a demo should exit 0. The misleading fix should exit 1. Each demo writes its card and JSON report under its own `.proofrun/` directory. Use fresh directory names to repeat the demos. If pytest is already installed, the demos and `python3 -m proofrun` work directly from source.
 
 ## Judge GitHub PRs
