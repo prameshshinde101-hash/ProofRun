@@ -36,6 +36,28 @@ def test_selected_claims_and_output_json(project, capsys):
     assert {f["kind"] for f in result["findings"]} >= {"skip_added", "test_modified", "skipped"}
 
 
+def test_module_skip_during_collection_invalidates_matching_count(project):
+    assert local(project, "snapshot") == 0
+    (project / "test_optional.py").write_text(
+        "import pytest\n"
+        "pytest.skip('optional dependency unavailable', allow_module_level=True)\n"
+        "def test_optional(): assert False\n"
+    )
+
+    assert local(project, "check", "--count", "1") == 1
+    result = report(project)
+    run = result["run"]
+    assert run["exit_code"] == 0
+    assert run["counts"]["passed"] == 1
+    assert run["counts"]["skipped"] == 0
+    assert any(
+        issue["nodeid"] == "test_optional.py" and issue["outcome"] == "skipped"
+        for issue in run["collection_issues"]
+    )
+    assert result["claims"][0]["verdict"] == "False"
+    assert "1 skipped during collection" in result["claims"][0]["evidence"]
+
+
 def test_new_reproducer_uses_identical_test_on_baseline(project):
     assert local(project, "snapshot") == 0
     (project / "pricing.py").write_text("def due(x): return max(0, x - 5)\n")
