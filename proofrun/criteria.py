@@ -24,11 +24,13 @@ def _criteria(body):
         if not line:
             continue
         if fence:
-            if line.startswith(fence):
+            # A closer may be longer, but only whitespace can follow it.
+            if len(line) >= len(fence) and all(char == fence[0] for char in line):
                 fence = None
             continue
-        if line.startswith(("```", "~~~")):
-            fence = line[:3]
+        opening = re.match(r"`{3,}|~{3,}", line)
+        if opening:
+            fence = opening.group()
             if inside:
                 gaps.append("Fenced blocks are unsupported in acceptance criteria")
         elif re.fullmatch(r"##\s+acceptance criteria:?\s*#*", line, re.I):
